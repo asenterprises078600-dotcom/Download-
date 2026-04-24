@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AS Downloader Pro | Sarfaraz Siddiqui</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background: #000; color: #fff; font-family: 'Outfit', sans-serif; }
+        .glass { background: rgba(255,255,255,0.03); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); border-radius: 35px; }
+        .vip-btn { background: linear-gradient(90deg, #FF0080, #7928CA); box-shadow: 0 10px 20px rgba(255, 0, 128, 0.3); transition: 0.4s; }
+        .vip-btn:active { transform: scale(0.95); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-6">
+
+    <header class="text-center mt-12 mb-10">
+        <h1 class="text-4xl font-black italic">INSTA<span class="text-pink-500">VIDEO</span> PRO</h1>
+        <p class="text-[10px] tracking-[0.5em] text-gray-500 font-bold uppercase">Made by Sarfaraz Siddiqui</p>
+    </header>
+
+    <main class="w-full max-w-lg glass p-8 shadow-2xl">
+        <div class="space-y-6">
+            <input type="text" id="videoUrl" placeholder="Paste Instagram Link..." 
+                class="w-full bg-white/5 border border-white/10 rounded-2xl py-5 px-6 focus:outline-none focus:border-pink-500 text-lg">
+
+            <button onclick="directDownload()" id="mainBtn" class="w-full vip-btn py-5 rounded-2xl font-black text-xl flex items-center justify-center gap-3">
+                <span id="btnText">DOWNLOAD NOW</span>
+            </button>
+        </div>
+
+        <div id="result" class="hidden mt-10 border-t border-white/10 pt-8 animate-pulse text-center">
+            <p class="text-green-400 font-bold text-sm mb-6 uppercase tracking-widest">Video Ready!</p>
+            <a id="dlLink" href="#" target="_blank" class="w-full bg-white text-black py-5 rounded-2xl font-black text-center block shadow-2xl uppercase">
+                <i class="fa-solid fa-download mr-2"></i> Save to Gallery
+            </a>
+        </div>
+        <p id="status" class="hidden mt-6 text-center text-red-500 text-xs p-3 bg-red-500/10 rounded-xl"></p>
+    </main>
+
+    <script>
+        async function directDownload() {
+            const url = document.getElementById('videoUrl').value.trim();
+            const btn = document.getElementById('mainBtn');
+            const result = document.getElementById('result');
+            const status = document.getElementById('status');
+
+            if(!url) return alert("Bhai, link dalo!");
+
+            status.classList.add('hidden');
+            result.classList.add('hidden');
+            btn.innerText = "BYPASSING...";
+            btn.disabled = true;
+
+            try {
+                // Ye ek Powerful Open Source API hai jo bina server ke chal jayegi
+                const res = await fetch(`https://api.vkrtool.com/api/v1/get?url=${encodeURIComponent(url)}`);
+                const data = await res.json();
+
+                if(data.status === "success" || (data.data && data.data.url)) {
+                    document.getElementById('dlLink').href = data.data.url || data.url;
+                    result.classList.remove('hidden');
+                    btn.innerText = "SUCCESS!";
+                } else {
+                    throw new Error();
+                }
+            } catch (err) {
+                // Agar pehli fail ho toh doosri Engine call karega
+                try {
+                    const res2 = await fetch(`https://api.socialdownloader.xyz/download?url=${encodeURIComponent(url)}`);
+                    const data2 = await res2.json();
+                    if(data2.url || data2.link) {
+                        document.getElementById('dlLink').href = data2.url || data2.link;
+                        result.classList.remove('hidden');
+                        btn.innerText = "SUCCESS!";
+                    } else {
+                        status.innerText = "Instagram ne limit block ki hai. 5 min baad try karein.";
+                        status.classList.remove('hidden');
+                    }
+                } catch(e) {
+                    status.innerText = "Connection Error. Please check Internet.";
+                    status.classList.remove('hidden');
+                }
+            } finally {
+                btn.disabled = false;
+                if(!result.classList.contains('hidden')) btn.innerText = "DOWNLOAD NOW";
+            }
+        }
+    </script>
+</body>
+</html>
